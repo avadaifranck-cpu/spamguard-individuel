@@ -1,7 +1,8 @@
-package com.supptic.spamguard.ui;
+﻿package com.supptic.spamguard.ui;
 
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
@@ -43,9 +44,15 @@ public class MainActivity extends AppCompatActivity {
         progress = findViewById(R.id.progress);
         cardResultat = findViewById(R.id.cardResultat);
 
-        // Menu de la barre (entrées ajoutées aux étapes 5 et 6)
+        // Menu de la barre (entrÃ©es ajoutÃ©es aux Ã©tapes 5 et 6)
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setOnMenuItemClickListener(item -> false);
+        toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_historique) {
+                startActivity(new Intent(this, HistoriqueActivity.class));
+                return true;
+            }
+            return false;
+        });
 
         // Bouton Coller
         findViewById(R.id.btnColler).setOnClickListener(v -> collerDepuisPressePapiers());
@@ -102,7 +109,7 @@ public class MainActivity extends AppCompatActivity {
         cardResultat.setCardBackgroundColor(fond);
         cardResultat.setStrokeColor(couleur);
 
-        // Icône
+        // IcÃ´ne
         ImageView ivVerdict = findViewById(R.id.ivVerdict);
         ivVerdict.setImageResource(spam ? R.drawable.ic_dangerous : R.drawable.ic_check_circle);
         ivVerdict.setBackgroundTintList(ColorStateList.valueOf(couleur));
@@ -118,13 +125,13 @@ public class MainActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.tvConseil))
                 .setText(spam ? R.string.conseil_spam : R.string.conseil_fiable);
 
-        // Jauge animée
+        // Jauge animÃ©e
         LinearProgressIndicator barre = findViewById(R.id.barreConfiance);
         barre.setIndicatorColor(couleur);
         barre.setProgressCompat(0, false);
         barre.setProgressCompat(r.getConfiance(), true);
 
-        // Apparition : fondu + glissement, puis défilement jusqu'à la carte
+        // Apparition : fondu + glissement, puis dÃ©filement jusqu'Ã  la carte
         cardResultat.setVisibility(View.VISIBLE);
         cardResultat.setAlpha(0f);
         cardResultat.setTranslationY(48f);
