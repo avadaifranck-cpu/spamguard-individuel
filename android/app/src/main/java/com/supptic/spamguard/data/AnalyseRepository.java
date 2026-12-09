@@ -1,81 +1,76 @@
 package com.supptic.spamguard.data;
 
-import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.google.gson.JsonParser;
-import com.supptic.spamguard.model.Analyse;
-import com.supptic.spamguard.model.InfosModele;
+import com.supptic.spamguard.model.EtatServeur;
 import com.supptic.spamguard.model.ReponseAnalyse;
 import com.supptic.spamguard.model.RequeteAnalyse;
 import com.supptic.spamguard.network.ApiService;
 import com.supptic.spamguard.network.RetrofitClient;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
 public class AnalyseRepository {
-    private static AnalyseRepository instance;
-    private final ApiService api = RetrofitClient.getApi();
-    private final MutableLiveData<List<Analyse>> historique = new MutableLiveData<>(new ArrayList<>());
 
-    public static synchronized AnalyseRepository getInstance() {
-        if (instance == null) instance = new AnalyseRepository();
-        return instance;
+    private final ApiService apiService;
+
+    public AnalyseRepository() {
+        this.apiService = RetrofitClient.getApiService();
     }
 
-    public LiveData<List<Analyse>> getHistorique() { return historique; }
+    public LiveData<Resultat<ReponseAnalyse>> analyserTexte(String texte) {
+        MutableLiveData<Resultat<ReponseAnalyse>> liveData = new MutableLiveData<>();
+        liveData.setValue(Resultat.chargement());
 
-    public void analyser(String texte, Rappel<ReponseAnalyse> rappel) {
-        executer(api.analyser(new RequeteAnalyse(texte)), resultat -> {
-            if (resultat.etat == Resultat.Etat.SUCCES) {
-                // Nouvelle liste (la plus récente en premier) pour que DiffUtil voie le changement
-                List<Analyse> liste = new ArrayList<>(historique.getValue());
-                liste.add(0, new Analyse(texte, resultat.donnees));
-                historique.setValue(liste);
-            }
-            rappel.surResultat(resultat);
-        });
-    }
-
-    public void infosModele(Rappel<InfosModele> rappel) {
-        executer(api.infosModele(), rappel);
-    }
-
-    public void viderHistorique() {
-        historique.setValue(new ArrayList<>());
-    }
-
-    private <T> void executer(Call<T> appel, Rappel<T> rappel) {
-        appel.enqueue(new Callback<T>() {
+        RequeteAnalyse requete = new RequeteAnalyse(texte);
+        apiService.analyserMessage(requete).enqueue(new Callback<ReponseAnalyse>() {
             @Override
-            public void onResponse(@NonNull Call<T> call, @NonNull Response<T> response) {
-                if (response.isSuccessful()) {
-                    rappel.surResultat(Resultat.succes(response.body()));
+            public void onResponse(Call<ReponseAnalyse> call, Response<ReponseAnalyse> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    liveData.postValue(Resultat.succes(response.body()));
                 } else {
-                    rappel.surResultat(Resultat.erreur(messageErreur(response)));
+                    liveData.postValue(Resultat.erreur("Erreur serveur (" + response.code() + ")"));
                 }
             }
 
             @Override
-            public void onFailure(@NonNull Call<T> call, @NonNull Throwable t) {
-                rappel.surResultat(Resultat.erreur(
-                        "Serveur injoignable. Vérifiez que l'API (uvicorn) est démarrée."));
+            public void onFailure(Call<ReponseAnalyse> call, Throwable t) {
+                String msg = (t != null && t.getMessage() != null)
+                        ? t.getMessage()
+                        : "Impossible de contacter le serveur";
+                liveData.postValue(Resultat.erreur(msg));
             }
         });
+
+        return liveData;
     }
 
-    private String messageErreur(Response<?> response) {
-        try {
-            String corps = response.errorBody() != null ? response.errorBody().string() : "";
-            return JsonParser.parseString(corps).getAsJsonObject().get("message").getAsString();
-        } catch (Exception e) {
-            return "Erreur " + response.code();
-        }
+    public LiveData<Resultat<EtatServeur>> verifierEtatServeur() {
+        MutableLiveData<Resultat<EtatServeur>> liveData = new MutableLiveData<>();
+        liveData.setValue(Resultat.chargement());
+
+        apiService.verifierEtatServeur().enqueue(new Callback<EtatServeur>() {
+            @Override
+            public void onResponse(Call<EtatServeur> call, Response<EtatServeur> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    liveData.postValue(Resultat.succes(response.body()));
+                } else {
+                    liveData.postValue(Resultat.erreur("Serveur indisponible (" + response.code() + ")"));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<EtatServeur> call, Throwable t) {
+                String msg = (t != null && t.getMessage() != null)
+                        ? t.getMessage()
+                        : "Serveur hors ligne";
+                liveData.postValue(Resultat.erreur(msg));
+            }
+        });
+
+        return liveData;
     }
 }
