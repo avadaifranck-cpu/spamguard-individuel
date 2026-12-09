@@ -1,7 +1,7 @@
 ﻿# Compte-rendu opposé — SpamGuard (API Hébergée & API Locale)
 
-- **Auteur / Compte :** avadaifranck-cpu
-- **Filière :** SUP'PTIC Yaoundé — ITT3 - IR
+- **Étudiant :** ASSIGUI TCHUNGUI VEDEKOI ALBERT
+- **Filière / Classe :** SUP'PTIC Yaoundé — ITT3 RC
 
 ---
 
