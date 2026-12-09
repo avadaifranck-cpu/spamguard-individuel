@@ -1,35 +1,35 @@
-# SpamGuard — Détection intelligente de SMS frauduleux
+# SpamGuard
 
-Application mobile Android (Java, architecture MVVM) connectée à une API REST Python (FastAPI) embarquant un modèle de Machine Learning entraîné sur le dataset SMS Spam Collection.
+Détection de SMS frauduleux : modèle scikit-learn + API FastAPI + app Android (TP Sup'Ptic, Licence 3).
 
-**Établissement :** SUP'PTIC Yaoundé — Filière ITT2B (Groupe 4)
+## 1. Entraîner le modèle
+python -m venv .venv && source .venv/bin/activate   # Windows : .venv\Scripts\activate
+pip install -r requirements.txt
+python ml/train.py
 
-## Membres du binôme et répartition des tâches
+## 2. Lancer l'API
+cd api
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
+# Documentation : http://localhost:8000/docs
 
-* **Étudiant A :** YAKAWA GREGOIRE BIHINA (`yagrebita1`) — Pipeline ML (TF-IDF + entraînement/évaluation), API REST FastAPI, écran Historique Android et intégration continue (`develop` → `main`).
-* **Étudiant B :** ASSIGUI TCHUNGUI VEDEKOI ALBERT (`avadaifranck-cpu`) — Architecture réseau Android (Retrofit, Repository, ViewModel), écran principal d'analyse et écran d'informations du modèle ML.
+## 3. Lancer l'app
+Ouvrir android/ dans Android Studio, démarrer un émulateur, Run.
 
----
+## Résultats obtenus (jeu de test)
+| Modèle | Exactitude | Précision spam | Rappel spam | F1 spam |
+|---|---|---|---|---|
+| Naive Bayes | 98.7 % | 99.3 % | 90.6 % | 94.7 % |
+| Régression logistique | 97.8 % | 90.1 % | 94.0 % | 92.0 % |
 
-## Architecture du projet
+## Captures
+| Analyse (arnaque) | Analyse (fiable) | Historique | Modèle |
+|---|---|---|---|
+| ![](captures/spam.png) | ![](captures/fiable.png) | ![](captures/historique.png) | ![](captures/modele.png) |
 
-```text
-SpamGuard/
-├── ml/                         # Données, entraînement et sérialisation du modèle
-│   ├── data/spam.csv           # Jeu de données SMS (5 574 messages)
-│   ├── train.py                # Prétraitement TF-IDF, entraînement et évaluation
-│   └── modele/
-│       ├── spam_model.joblib   # Pipeline retenu sérialisé
-│       └── metrics.json        # Métriques d'évaluation du modèle retenu
-├── api/                        # Serveur REST FastAPI
-│   └── main.py                 # Endpoints /api/sante, /api/modele, /api/analyser
-├── requirements.txt            # Dépendances Python
-└── android/                    # Application mobile Android (Java / Material 3)
-    └── app/src/main/
-        ├── java/com/supptic/spamguard/
-        │   ├── model/          # Modèles de données (RequeteAnalyse, ReponseAnalyse, InfosModele)
-        │   ├── network/        # Client Retrofit et interface ApiService
-        │   ├── data/           # AnalyseRepository et gestion de l'historique
-        │   ├── viewmodel/      # AnalyseViewModel (LiveData)
-        │   └── ui/             # MainActivity, HistoriqueActivity, ModeleActivity, AnalyseAdapter
-        └── res/                # Layouts XML, menus, thèmes et ressources
+## Données
+Almeida, T. & Hidalgo, J. (2011). SMS Spam Collection [Dataset]. UCI Machine Learning Repository.
+[https://doi.org/10.24432/C5CC84](https://doi.org/10.24432/C5CC84) - licence CC BY 4.0
+
+## Auteurs
+- YAKAWA GREGOIRE BIHINA (étudiant A)
+- ASSIGUI TCHUNGUI VEDEKOI ALBERT (étudiant B)
