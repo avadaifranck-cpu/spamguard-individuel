@@ -1,4 +1,4 @@
-# SpamGuard
+﻿# SpamGuard
 
 Détection de SMS frauduleux : modèle scikit-learn + API FastAPI + app Android (TP Sup'Ptic, Licence 3).
 
@@ -24,7 +24,7 @@ Ouvrir android/ dans Android Studio, démarrer un émulateur, Run.
 ## Captures
 | Analyse (arnaque) | Analyse (fiable) | Historique | Modèle |
 |---|---|---|---|
-| ![](captures/spam.png) | ![](captures/fiable.png) | ![](captures/historique.png) | ![](captures/modele.png) |
+| ![](Captures/spam.jpg) | ![](Captures/fiable.jpg) | ![](Captures/historique.jpg) | ![](Captures/modele.jpg) |
 
 ## Données
 Almeida, T. & Hidalgo, J. (2011). SMS Spam Collection [Dataset]. UCI Machine Learning Repository.
@@ -33,3 +33,4 @@ Almeida, T. & Hidalgo, J. (2011). SMS Spam Collection [Dataset]. UCI Machine Lea
 ## Auteurs
 - YAKAWA GREGOIRE BIHINA (étudiant A)
 - ASSIGUI TCHUNGUI VEDEKOI ALBERT (étudiant B)
+
